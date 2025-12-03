@@ -6,6 +6,8 @@ from moccasin.boa_tools import VyperContract
 from moccasin.config import get_active_network
 
 
+import utils.transport
+import utils.session
 def deploy_favorites() -> VyperContract:
     favorites_contract: VyperContract = favorites.deploy()
     starting_number: int = favorites_contract.retrieve()
@@ -15,6 +17,13 @@ def deploy_favorites() -> VyperContract:
     ending_number: int = favorites_contract.retrieve()
     print(f"Ending number is: {ending_number}")
     # time.sleep(3)
+
+    active_network = get_active_network()
+
+    if active_network.has_explorer():
+        result = active_network.moccasin_verify(favorites_contract)
+        result.wait_for_verification()
+
     return favorites_contract
 def moccasin_main() -> VyperContract:
     return deploy_favorites()
